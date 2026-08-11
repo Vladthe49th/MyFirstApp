@@ -1,69 +1,65 @@
+import { CameraView } from "expo-camera";
 import { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { FlatList, SafeAreaView, StyleSheet, Text, View } from "react-native";
+export default function App() {
+  const [torchOn, setTorchOn] = useState(false);
 
-import VideoCard from "../components/VideoCard";
-import VideoPlayerModal from "../components/VideoPlayerModal";
-
-import { VideoItem, videos } from "../data/videos";
-
-export default function Index() {
-  const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
-
-  const openVideo = (video: VideoItem) => {
-    setSelectedVideo(video);
-  };
-
-  const closeVideo = () => {
-    setSelectedVideo(null);
+  const toggleTorch = () => {
+    setTorchOn((current) => !current);
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>YouTube Clone</Text>
+    <View style={styles.container}>
+      <CameraView style={styles.camera} facing="back" enableTorch={torchOn} />
+
+      <View style={styles.controls}>
+        <Text style={styles.status}>
+          Статус ліхтарика: {torchOn ? "УВІМКНЕНО" : "ВИМКНЕНО"}
+        </Text>
+
+        <TouchableOpacity style={styles.button} onPress={toggleTorch}>
+          <Text style={styles.buttonText}>
+            {torchOn ? "Вимкнути ліхтарик" : "Увімкнути ліхтарик"}
+          </Text>
+        </TouchableOpacity>
       </View>
-
-      <FlatList
-        data={videos}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <VideoCard item={item} onPress={() => openVideo(item)} />
-        )}
-        showsVerticalScrollIndicator={false}
-      />
-
-      <VideoPlayerModal
-        visible={selectedVideo !== null}
-        video={selectedVideo}
-        onClose={closeVideo}
-      />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-
-    backgroundColor: "#f3f3f3",
   },
 
-  header: {
-    paddingVertical: 18,
-
-    paddingHorizontal: 16,
-
-    backgroundColor: "#ffffff",
-
-    elevation: 4,
+  camera: {
+    flex: 1,
   },
 
-  headerText: {
-    fontSize: 28,
+  controls: {
+    position: "absolute",
+    bottom: 50,
+    left: 20,
+    right: 20,
+    alignItems: "center",
+  },
 
+  status: {
+    fontSize: 20,
     fontWeight: "bold",
+    marginBottom: 20,
+  },
 
-    color: "#ff0000",
+  button: {
+    paddingVertical: 15,
+    paddingHorizontal: 25,
+    backgroundColor: "black",
+    borderRadius: 10,
+  },
+
+  buttonText: {
+    color: "white",
+    fontSize: 18,
   },
 });
