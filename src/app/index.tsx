@@ -1,29 +1,84 @@
-import { CameraView } from "expo-camera";
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Button,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+
+type Contact = {
+  id: number;
+  name: string;
+  phone: string;
+};
 
 export default function App() {
-  const [torchOn, setTorchOn] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
 
-  const toggleTorch = () => {
-    setTorchOn((current) => !current);
+  const [contacts, setContacts] = useState<Contact[]>([
+    {
+      id: 1,
+      name: "Кратос Зевсович",
+      phone: "+380 99 123 45 67",
+    },
+  ]);
+
+  const addContact = () => {
+    if (!name.trim() || !phone.trim()) {
+      return;
+    }
+
+    const newContact: Contact = {
+      id: Date.now(),
+      name: name.trim(),
+      phone: phone.trim(),
+    };
+
+    setContacts([...contacts, newContact]);
+
+    setName("");
+    setPhone("");
+  };
+
+  const deleteContact = (id: number) => {
+    setContacts(contacts.filter((contact) => contact.id !== id));
   };
 
   return (
     <View style={styles.container}>
-      <CameraView style={styles.camera} facing="back" enableTorch={torchOn} />
+      <Text style={styles.title}>Мои контакты</Text>
 
-      <View style={styles.controls}>
-        <Text style={styles.status}>
-          Статус ліхтарика: {torchOn ? "УВІМКНЕНО" : "ВИМКНЕНО"}
-        </Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Имя"
+        value={name}
+        onChangeText={setName}
+      />
 
-        <TouchableOpacity style={styles.button} onPress={toggleTorch}>
-          <Text style={styles.buttonText}>
-            {torchOn ? "Вимкнути ліхтарик" : "Увімкнути ліхтарик"}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <TextInput
+        style={styles.input}
+        placeholder="Телефон"
+        value={phone}
+        onChangeText={setPhone}
+      />
+
+      <Button title="Добавить контакт" onPress={addContact} />
+
+      <FlatList
+        data={contacts}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Text>{item.name}</Text>
+            <Text>{item.phone}</Text>
+
+            <Button title="Удалить" onPress={() => deleteContact(item.id)} />
+          </View>
+        )}
+      />
     </View>
   );
 }
@@ -31,35 +86,24 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    padding: 20,
   },
 
-  camera: {
-    flex: 1,
-  },
-
-  controls: {
-    position: "absolute",
-    bottom: 50,
-    left: 20,
-    right: 20,
-    alignItems: "center",
-  },
-
-  status: {
-    fontSize: 20,
+  title: {
+    fontSize: 28,
     fontWeight: "bold",
     marginBottom: 20,
   },
 
-  button: {
-    paddingVertical: 15,
-    paddingHorizontal: 25,
-    backgroundColor: "black",
-    borderRadius: 10,
+  input: {
+    borderWidth: 1,
+    padding: 10,
+    marginBottom: 10,
   },
 
-  buttonText: {
-    color: "white",
-    fontSize: 18,
+  card: {
+    padding: 15,
+    marginTop: 15,
+    borderWidth: 1,
   },
 });
