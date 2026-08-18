@@ -1,109 +1,66 @@
-import { useState } from "react";
-import {
-  Button,
-  FlatList,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { router } from "expo-router";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-type Contact = {
-  id: number;
-  name: string;
-  phone: string;
-};
+import FranchiseCard from "../components/FranchiseCard";
+import { franchises } from "../data/franchises";
 
-export default function App() {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-
-  const [contacts, setContacts] = useState<Contact[]>([
-    {
-      id: 1,
-      name: "Кратос Зевсович",
-      phone: "+380 99 123 45 67",
-    },
-  ]);
-
-  const addContact = () => {
-    if (!name.trim() || !phone.trim()) {
-      return;
-    }
-
-    const newContact: Contact = {
-      id: Date.now(),
-      name: name.trim(),
-      phone: phone.trim(),
-    };
-
-    setContacts([...contacts, newContact]);
-
-    setName("");
-    setPhone("");
-  };
-
-  const deleteContact = (id: number) => {
-    setContacts(contacts.filter((contact) => contact.id !== id));
-  };
-
+export default function HomeScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Мои контакты</Text>
+    <ScrollView style={styles.container}>
+      <View style={styles.content}>
+        <Text style={styles.logo}>VlaDB</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Имя"
-        value={name}
-        onChangeText={setName}
-      />
+        <Text style={styles.subtitle}>Movie & Franchise Archive</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Телефон"
-        value={phone}
-        onChangeText={setPhone}
-      />
+        <Text style={styles.sectionTitle}>Franchises</Text>
 
-      <Button title="Добавить контакт" onPress={addContact} />
-
-      <FlatList
-        data={contacts}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text>{item.name}</Text>
-            <Text>{item.phone}</Text>
-
-            <Button title="Удалить" onPress={() => deleteContact(item.id)} />
-          </View>
-        )}
-      />
-    </View>
+        {franchises.map((franchise) => (
+          <FranchiseCard
+            key={franchise.id}
+            franchise={franchise}
+            onPress={() =>
+              router.push({
+                pathname: "/franchises/[id]",
+                params: {
+                  id: franchise.id,
+                },
+              })
+            }
+          />
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#101010",
+  },
+
+  content: {
     padding: 20,
+    paddingTop: 30,
   },
 
-  title: {
-    fontSize: 28,
+  logo: {
+    color: "#f0c674",
+    fontSize: 40,
     fontWeight: "bold",
-    marginBottom: 20,
   },
 
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    marginBottom: 10,
+  subtitle: {
+    color: "#aaaaaa",
+    fontSize: 16,
+    marginTop: 4,
+    marginBottom: 35,
   },
 
-  card: {
-    padding: 15,
-    marginTop: 15,
-    borderWidth: 1,
+  sectionTitle: {
+    color: "#ffffff",
+    fontSize: 26,
+    fontWeight: "bold",
+    marginBottom: 18,
   },
 });
